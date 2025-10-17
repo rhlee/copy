@@ -1,0 +1,4 @@
+#!/bin/sh
+
+_PATH="$(dirname "$0")"
+$_PATH/venv/bin/python $_PATH/copy | wl-copy -t text/plain
