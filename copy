@@ -7,20 +7,19 @@ from pathspec import PathSpec, patterns
 
 with open(".gitignore") as file:
   specification = PathSpec.from_lines\
-    (patterns.GitWildMatchPattern, file.read().splitlines())
+    (patterns.GitWildMatchPattern, file.read().splitlines() + ["/.git"])
 
 ignored = tuple(specification.match_tree("."))
 
 contents = []
 
 for root, directories, files in walk("."):
-  split = tuple(filter(lambda part: part != '.', root.split("/")))
-  if not split:
-    for file in files:
-      path = "/".join(split + (file,))
-      if path not in ignored:
-        with open(path) as content:
-          contents.extend\
-            ((f"`{path}`:", f"```\n{content.read().rstrip()}\n```"))
+  normalized = "/".join(root.split("/")[1:])
+  for file in files:
+    path = "/".join((normalized, file)) if normalized else file
+    if path not in ignored:
+      with open(path) as content:
+        contents.extend\
+          ((f"`{path}`:", f"```\n{content.read().rstrip()}\n```"))
 
 print("\n\n".join(contents))
